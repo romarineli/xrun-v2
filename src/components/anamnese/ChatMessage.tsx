@@ -5,9 +5,10 @@ interface ChatMessageProps {
   type: 'bot' | 'user';
   message: string;
   timestamp?: string;
+  links?: any;
 }
 
-const ChatMessage: React.FC<ChatMessageProps> = ({ type, message, timestamp }) => {
+const ChatMessage: React.FC<ChatMessageProps> = ({ type, message, timestamp, links }) => {
   return (
     <div className={`flex ${type === 'user' ? 'justify-end' : 'justify-start'} mb-4`}>
       <div className={`flex max-w-xs lg:max-w-md ${type === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
@@ -23,9 +24,24 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ type, message, timestamp }) =
             ? 'bg-white border border-gray-200' 
             : 'bg-blue-600 text-white'
         }`}>
-          <p className={`text-sm ${type === 'bot' ? 'text-gray-800' : 'text-white'}`}>
+          <p className={`text-sm ${type === 'bot' ? 'text-gray-800' : 'text-white'} whitespace-pre-line`}>
             {message}
           </p>
+          {links && (
+            <div className="mt-2">
+              {links.map((link: any, i: number) => (
+                <a
+                  key={i}
+                  href={link.url}
+                  className="text-blue-600 underline block text-sm"
+                  target={link.target}
+                  rel="noopener noreferrer"
+                >
+                  {link.text}
+                </a>
+              ))}
+            </div>
+          )}
           {timestamp && (
             <p className={`text-xs mt-1 ${type === 'bot' ? 'text-gray-500' : 'text-blue-100'}`}>
               {timestamp}

@@ -1,80 +1,38 @@
-import React from 'react';
+import React, {useState, useEffect} from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Clock, ArrowRight, Target, Heart, CheckSquare, Shield, Apple, Zap } from 'lucide-react';
+import { BookOpen, Clock, ArrowRight, Target, Heart, CheckSquare, Shield, Apple, Zap, Check, CheckCheck } from 'lucide-react';
+import { apiFetch } from '../lib/api';
 
 const Education: React.FC = () => {
-  const contents = [
-    {
-      id: 1,
-      title: 'Treino Híbrido - Plano de 4 Semanas',
-      description: 'Combine corrida com exercícios funcionais para maximizar seus resultados',
-      duration: '15 min',
-      image: 'https://images.pexels.com/photos/416809/pexels-photo-416809.jpeg?auto=compress&cs=tinysrgb&w=600',
-      icon: Target,
-      category: 'Treinamento',
-      slug: 'treino-hibrido-4-semanas'
-    },
-    {
-      id: 2,
-      title: 'Corrida e Lesões: Como Prevenir',
-      description: 'Estratégias essenciais para manter-se livre de lesões durante os treinos',
-      duration: '12 min',
-      image: 'https://images.pexels.com/photos/7991579/pexels-photo-7991579.jpeg?auto=compress&cs=tinysrgb&w=600',
-      icon: Shield,
-      category: 'Prevenção',
-      slug: 'prevencao-lesoes-corrida'
-    },
-    {
-      id: 3,
-      title: 'Checklist do Corredor Iniciante',
-      description: 'Tudo que você precisa saber antes de começar sua jornada na corrida',
-      duration: '10 min',
-      image: 'https://images.pexels.com/photos/2402777/pexels-photo-2402777.jpeg?auto=compress&cs=tinysrgb&w=600',
-      icon: CheckSquare,
-      category: 'Iniciante',
-      slug: 'checklist-corredor-iniciante'
-    },
-    {
-      id: 4,
-      title: 'Guia Prático para Prevenir Lesões',
-      description: 'Exercícios e técnicas para fortalecer seu corpo e evitar lesões',
-      duration: '18 min',
-      image: 'https://images.pexels.com/photos/7991225/pexels-photo-7991225.jpeg?auto=compress&cs=tinysrgb&w=600',
-      icon: Heart,
-      category: 'Prevenção',
-      slug: 'guia-prevencao-lesoes'
-    },
-    {
-      id: 5,
-      title: 'Guia de Nutrição Pré e Pós-Treino',
-      description: 'Alimentação estratégica para otimizar performance e recuperação',
-      duration: '14 min',
-      image: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=600',
-      icon: Apple,
-      category: 'Nutrição',
-      slug: 'nutricao-pre-pos-treino'
-    },
-    {
-      id: 6,
-      title: 'Guia de Aquecimento e Alongamento',
-      description: 'Rotinas essenciais para preparar e recuperar seu corpo',
-      duration: '16 min',
-      image: 'https://images.pexels.com/photos/4056723/pexels-photo-4056723.jpeg?auto=compress&cs=tinysrgb&w=600',
-      icon: Zap,
-      category: 'Preparação',
-      slug: 'aquecimento-alongamento'
-    }
-  ];
+  const [contents, setContents] = useState<any>([])
+
+  const iconsMap: Record<string, React.ComponentType<any>> = {
+    BookOpen,
+    Target,
+    CheckSquare,
+    Shield,
+    Apple,
+    Zap
+  };
 
   const categories = ['Todos', 'Treinamento', 'Prevenção', 'Iniciante', 'Nutrição', 'Preparação'];
-  const [selectedCategory, setSelectedCategory] = React.useState('Todos');
+  const [selectedCategory, setSelectedCategory] = useState('Todos');
+
+  useEffect(() => {
+    handleActivities();
+  }, [])
+
+  const handleActivities = async () => {
+    const res = await apiFetch(`${import.meta.env.VITE_API}/education`);
+    setContents(res.items);
+  }
 
   const filteredContents = selectedCategory === 'Todos' 
     ? contents 
-    : contents.filter(content => content.category === selectedCategory);
+    : contents.filter((content: any) => content?.educationCategory?.name === selectedCategory);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-7xl mx-auto space-y-8">
       {/* Header */}
       <div className="bg-gradient-to-r from-green-600 to-green-700 rounded-2xl p-8 text-white">
         <div className="text-center">
@@ -106,8 +64,9 @@ const Education: React.FC = () => {
 
       {/* Content Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredContents.map((content) => {
-          const Icon = content.icon;
+        {filteredContents.map((content: any) => {
+          const IconName = content?.educationCategory?.icon;
+          const Icon = iconsMap[IconName] || BookOpen;
           return (
             <Link
               key={content.id}
@@ -121,12 +80,18 @@ const Education: React.FC = () => {
                   className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                <div className="absolute top-4 right-4 bg-white rounded-full p-2 shadow-lg">
+                <div className="absolute bottom-4 right-4 bg-white rounded-full p-2 shadow-lg">
                   <Icon className="h-5 w-5 text-green-600" />
                 </div>
+                {
+                  content.clientsPoints.length > 0 &&
+                  <div className="absolute top-4 left-4 bg-green-600/60 rounded-full p-2 shadow-lg">
+                    <CheckCheck className="h-5 w-5 text-white" />
+                  </div>
+                }
                 <div className="absolute bottom-4 left-4">
                   <span className="bg-green-600 text-white px-3 py-1 rounded-full text-sm font-medium">
-                    {content.category}
+                    {content?.educationCategory?.name}
                   </span>
                 </div>
               </div>
@@ -142,7 +107,7 @@ const Education: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2 text-gray-500">
                     <Clock className="h-4 w-4" />
-                    <span className="text-sm">{content.duration}</span>
+                    <span className="text-sm">{content.duration} min</span>
                   </div>
                   <div className="flex items-center space-x-2 text-green-600 group-hover:translate-x-1 transition-transform">
                     <span className="text-sm font-medium">Ler mais</span>
@@ -159,21 +124,21 @@ const Education: React.FC = () => {
       <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl p-8">
         <div className="text-center">
           <Target className="h-12 w-12 mx-auto text-blue-600 mb-4" />
-          <h2 className="text-2xl font-bold text-blue-900 mb-4">Novo Conteúdo Toda Semana</h2>
+          <h2 className="text-2xl font-bold text-blue-900 mb-4">Novo Conteúdo Todo Mês</h2>
           <p className="text-blue-700 mb-6">
             Nossa equipe de especialistas está sempre criando novos conteúdos para ajudar você a alcançar seus objetivos na corrida.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
             <div className="bg-white rounded-lg p-4">
-              <div className="text-2xl font-bold text-blue-600">50+</div>
+              <div className="text-2xl font-bold text-blue-600">5+</div>
               <div className="text-sm text-gray-600">artigos disponíveis</div>
             </div>
             <div className="bg-white rounded-lg p-4">
-              <div className="text-2xl font-bold text-green-600">15+</div>
+              <div className="text-2xl font-bold text-green-600">5+</div>
               <div className="text-sm text-gray-600">especialistas</div>
             </div>
             <div className="bg-white rounded-lg p-4">
-              <div className="text-2xl font-bold text-orange-600">1000+</div>
+              <div className="text-2xl font-bold text-orange-600">100+</div>
               <div className="text-sm text-gray-600">corredores ajudados</div>
             </div>
           </div>

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, ArrowLeft, CheckCircle, Play } from 'lucide-react';
 
+import logo from '../assets/images/logo-white.svg';
+
 const ForgotPassword: React.FC = () => {
   const [step, setStep] = useState<'email' | 'sent' | 'reset'>('email');
   const [email, setEmail] = useState('');
@@ -12,15 +14,45 @@ const ForgotPassword: React.FC = () => {
   const [error, setError] = useState('');
 
   const handleSendCode = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError('');
+    // e.preventDefault();
+    // setIsLoading(true);
+    // setError('');
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      setStep('sent');
-    }, 2000);
+    // // Simulate API call
+    // setTimeout(() => {
+    //   setIsLoading(false);
+    //   setStep('sent');
+    // }, 2000);
+    e.preventDefault()
+    setIsLoading(true)
+    setError('')
+
+    try {
+        const response = await fetch(`${import.meta.env.VITE_API}/auth/forgot`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email }),
+        })
+
+        if (!response.ok) {
+          // setError(response.error)
+          throw new Error('Email não encontrado.')
+        }
+
+        // const data = await response.json()
+        setStep('sent');
+        // Aqui você pode salvar o token no localStorage/cookies, ou redirecionar
+
+        // Exemplo: redirecionar
+        // router.push('/dashboard')
+
+    } catch (err: any) {
+        setError(err.message || 'Email não encontrado.')
+    } finally {
+        setIsLoading(false)
+    }
   };
 
   const handleVerifyCode = async (e: React.FormEvent) => {
@@ -28,15 +60,31 @@ const ForgotPassword: React.FC = () => {
     setIsLoading(true);
     setError('');
 
-    // Simulate code verification
-    setTimeout(() => {
-      setIsLoading(false);
-      if (code === '123456') {
+    try {
+        const response = await fetch(`${import.meta.env.VITE_API}/auth/code`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ code, email }),
+        })
+
+        if (!response.ok) {
+            throw new Error('Código inválido. Tente novamente.')
+        }
+
         setStep('reset');
-      } else {
-        setError('Código inválido. Tente novamente.');
-      }
-    }, 1500);
+        // Aqui você pode salvar o token no localStorage/cookies, ou redirecionar
+
+        // Exemplo: redirecionar
+        // router.push('/dashboard')
+
+    } catch (err: any) {
+        setError(err.message || 'Código inválido. Tente novamente.')
+    } finally {
+        setIsLoading(false)
+    }
+
   };
 
   const handleResetPassword = async (e: React.FormEvent) => {
@@ -56,13 +104,40 @@ const ForgotPassword: React.FC = () => {
       return;
     }
 
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API}/auth/reset`, {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ password: newPassword, email: email, code: code }),
+      })
+
+      if (!response.ok) {
+          throw new Error('Senha não alterada. Tente novamente.')
+      }
+
+      setError('Senha atualizada com sucesso');
+
+      // setStep('reset');
+      // Aqui você pode salvar o token no localStorage/cookies, ou redirecionar
+
+      // Exemplo: redirecionar
+      // router.push('/dashboard')
+
+  } catch (err: any) {
+      setError(err.message || 'Senha não alterada. Tente novamente')
+  } finally {
+      setIsLoading(false)
+  }
+
     // Simulate password reset
-    setTimeout(() => {
-      setIsLoading(false);
-      // In a real app, you would update the user's password
-      alert('Senha alterada com sucesso! Faça login com sua nova senha.');
-      window.location.href = '/login';
-    }, 2000);
+    // setTimeout(() => {
+    //   setIsLoading(false);
+    //   // In a real app, you would update the user's password
+    //   alert('Senha alterada com sucesso! Faça login com sua nova senha.');
+    //   window.location.href = '/login';
+    // }, 2000);
   };
 
   return (
@@ -70,10 +145,9 @@ const ForgotPassword: React.FC = () => {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl shadow-lg mb-4">
-            <Play className="h-8 w-8 text-blue-600" />
+          <div className="inline-flex items-center justify-center mb-4">
+            <img src={logo} alt="XRun" className="h-[40px]"/>
           </div>
-          <h1 className="text-4xl font-bold text-white mb-2">XRun</h1>
           <p className="text-blue-100">Recuperar senha</p>
         </div>
 
@@ -155,7 +229,7 @@ const ForgotPassword: React.FC = () => {
                     placeholder="000000"
                   />
                   <p className="text-sm text-gray-500 mt-1 text-center">
-                    Digite o código de 6 dígitos (use 123456 para teste)
+                    Digite o código de 6 dígitos
                   </p>
                 </div>
 

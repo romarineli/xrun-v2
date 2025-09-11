@@ -9,20 +9,28 @@ import {
   LogOut,
   Timer,
   Gift,
+  ShoppingBag,
   Menu,
-  X
+  X,
+  Footprints,
+  Crown,
+  Star
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
+import Cart from './Cart';
+
+import logo from '../assets/images/logo.svg';
 
 const Layout: React.FC = () => {
-  const { user, logout } = useApp();
+  const { user, logout, cart, setIsCartOpen } = useApp();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
   const menuItems = [
-    { path: '/dashboard', icon: Home, label: 'Treinos' },
-    { path: '/test', icon: Timer, label: 'Teste' },
-    { path: '/fidelity', icon: Trophy, label: 'Fidelidade' },
+    { path: '/dashboard', icon: Footprints, label: 'Treinos' },
+    // { path: '/store', icon: Gift, label: 'Loja' },
+    { path: '/fidelity', icon: Star, label: 'Fidelidade' },
+    { path: '/ranking', icon: Crown, label: 'Ranking' },
     { path: '/prizes', icon: Gift, label: 'Prêmios' },
     { path: '/education', icon: BookOpen, label: 'Conteúdos' },
     { path: '/subscription', icon: CreditCard, label: 'Assinatura' },
@@ -42,9 +50,9 @@ const Layout: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center">
               {/* Mobile menu button */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -56,16 +64,27 @@ const Layout: React.FC = () => {
                   <Menu className="h-6 w-6" />
                 )}
               </button>
-              <div className="text-2xl font-bold text-blue-600">XRun</div>
+              <img src={logo} alt="XRun" className="h-[40px]"/>
             </div>
             <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
+              <div className="sm:flex hidden items-center space-x-2">
                 <Trophy className="h-5 w-5 text-orange-500" />
                 <span className="text-sm font-medium text-gray-700">
                   {user?.xrunPoints || 0} pontos
                 </span>
               </div>
-              <div className="text-sm text-gray-500">Olá, {user?.name}</div>
+              <button
+                onClick={() => setIsCartOpen(true)}
+                className="relative p-2 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <ShoppingBag className="h-5 w-5" />
+                {cart.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-purple-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {cart.length}
+                  </span>
+                )}
+              </button>
+              <div className="text-sm text-gray-500 hidden sm:block">Olá, {user?.name}</div>
               <button
                 onClick={handleLogout}
                 className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
@@ -135,6 +154,9 @@ const Layout: React.FC = () => {
           <Outlet />
         </main>
       </div>
+      
+      {/* Cart Sidebar */}
+      <Cart />
     </div>
   );
 };

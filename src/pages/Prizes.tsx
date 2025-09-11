@@ -1,12 +1,20 @@
-import React, { useState } from 'react';
-import { Gift, Star, ShoppingBag, Award, Shirt, Watch, Headphones } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Gift, Star, ShoppingBag, Award, Shirt, Watch, Headphones, BanknoteX } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
+import { apiFetch } from '../lib/api';
 
 const Prizes: React.FC = () => {
   const { user, setUser } = useApp();
   const [selectedCategory, setSelectedCategory] = useState('all');
+  // const [categories, setCategories] = useState([]);
+  const [prizes, setPrizes] = useState([]);
 
-  const prizes = [
+  const iconsMap: Record<string, React.ComponentType<any>> = {
+    Shirt,
+    BanknoteX,
+  };
+
+  const prizes2 = [
     {
       id: 1,
       name: 'Camiseta XRun Exclusiva',
@@ -71,37 +79,55 @@ const Prizes: React.FC = () => {
 
   const categories = [
     { id: 'all', name: 'Todos', icon: Gift },
-    { id: 'clothing', name: 'Roupas', icon: Shirt },
-    { id: 'tech', name: 'Tecnologia', icon: Watch },
-    { id: 'accessories', name: 'Acessórios', icon: ShoppingBag }
+    { id: 'Camiseta', name: 'Roupas', icon: Shirt },
+    { id: 'Assinatura', name: 'Assinatura', icon: BanknoteX }
   ];
+
+  useEffect(() => {
+      handlePrizes();
+  }, [])
+
+  const handlePrizes = async () => {
+      const res = await apiFetch(`${import.meta.env.VITE_API}/prizes`);
+      setPrizes(res.data);
+      // console.log(prizes.data);
+      // setAthletesAll(res.data);
+      // const volume = (res.data.month || []).filter((athlete: any) => {
+      //     const genderMatch = selectedGender === 'all' || athlete.gender === selectedGender;
+      //     const ageMatch = selectedAgeGroup === 'all' || getAgeGroup(athlete.age) === selectedAgeGroup;
+      //     return genderMatch && ageMatch;
+      // });
+      // const volume = res.data.month.length > 0 ? Math.round(res.data.month.reduce((sum: any, a: any) => sum + a.volume, 0) / res.data.month.length) : 0
+              
+      // setVolumeMensal(volume)
+  }
 
   const filteredPrizes = selectedCategory === 'all' 
     ? prizes 
-    : prizes.filter(prize => prize.category === selectedCategory);
+    : prizes.filter((prize: any) => prize.category.name === selectedCategory);
 
   const handleRedeem = (prize: typeof prizes[0]) => {
-    if (user && user.xrunPoints >= prize.points && prize.available) {
-      const updatedUser = {
-        ...user,
-        xrunPoints: user.xrunPoints - prize.points
-      };
-      setUser(updatedUser);
-      localStorage.setItem('xrun_user', JSON.stringify(updatedUser));
+    // if (user && user.xrunPoints >= prize.points && prize.available) {
+    //   const updatedUser = {
+    //     ...user,
+    //     xrunPoints: user.xrunPoints - prize.points
+    //   };
+    //   setUser(updatedUser);
+    //   localStorage.setItem('xrun_user', JSON.stringify(updatedUser));
       
-      // Show success message (in a real app, you'd handle this better)
-      alert(`Parabéns! Você resgatou: ${prize.name}`);
-    }
+    //   // Show success message (in a real app, you'd handle this better)
+    //   alert(`Parabéns! Você resgatou: ${prize.name}`);
+    // }
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-7xl mx-auto space-y-8">
       {/* Header */}
       <div className="bg-gradient-to-r from-purple-600 to-purple-700 rounded-2xl p-8 text-white">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-4xl font-bold mb-4">Loja de Prêmios</h1>
-            <p className="text-xl text-purple-100">Troque seus XRUN Points por recompensas incríveis</p>
+            <p className="text-xl text-purple-100">Troque seus pontos XRUN por recompensas incríveis</p>
           </div>
           <div className="text-center">
             <div className="text-5xl font-bold mb-2">{user?.xrunPoints || 0}</div>
@@ -136,10 +162,11 @@ const Prizes: React.FC = () => {
 
       {/* Prizes Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredPrizes.map((prize) => {
-          const Icon = prize.icon;
+        {filteredPrizes.map((prize: any) => {
+          const IconName = prize.category.icon;
+          const Icon = iconsMap[IconName] || Award;
           const canAfford = (user?.xrunPoints || 0) >= prize.points;
-          const canRedeem = canAfford && prize.available;
+          const canRedeem = canAfford && prize.stock > 0;
 
           return (
             <div
@@ -154,7 +181,7 @@ const Prizes: React.FC = () => {
                   alt={prize.name}
                   className="w-full h-48 object-cover"
                 />
-                {!prize.available && (
+                {prize.stock === 0 && (
                   <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
                     <span className="text-white font-semibold">Esgotado</span>
                   </div>
@@ -166,7 +193,13 @@ const Prizes: React.FC = () => {
 
               <div className="p-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-2">{prize.name}</h3>
-                <p className="text-gray-600 mb-4">{prize.description}</p>
+                <p className="text-gray-600">{prize.description}</p>
+                {
+                  prize.name !== 'Mensalidade' ?
+                  <p className="text-gray-600 mb-2">Modelo: {prize.model} - Tamanho: {prize.size}</p>
+                  :
+                  <p className="text-gray-600 mb-2">Um mês de assinatura XRUN</p>
+                }
 
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center space-x-2">
@@ -174,7 +207,7 @@ const Prizes: React.FC = () => {
                     <span className="text-2xl font-bold text-orange-600">{prize.points}</span>
                     <span className="text-gray-500">pontos</span>
                   </div>
-                  {prize.available && (
+                  {prize.stock > 0 && (
                     <div className="flex items-center space-x-1 text-green-600">
                       <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                       <span className="text-sm font-medium">Disponível</span>
@@ -183,7 +216,7 @@ const Prizes: React.FC = () => {
                 </div>
 
                 <button
-                  onClick={() => handleRedeem(prize)}
+                  // onClick={() => handleRedeem(prize)}
                   disabled={!canRedeem}
                   className={`w-full py-3 px-4 rounded-lg font-semibold transition-all ${
                     canRedeem
@@ -193,7 +226,7 @@ const Prizes: React.FC = () => {
                       : 'bg-gray-200 text-gray-500 cursor-not-allowed'
                   }`}
                 >
-                  {!prize.available
+                  {prize.stock === 0
                     ? 'Esgotado'
                     : !canAfford
                     ? `Faltam ${prize.points - (user?.xrunPoints || 0)} pontos`

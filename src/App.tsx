@@ -1,16 +1,20 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider, useApp } from './contexts/AppContext';
+import ToastProvider from "./components/ToastProvider";
 
 // Import pages
 import Anamnese from './pages/Anamnese';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import Dashboard from './pages/Dashboard';
+import Store from './pages/Store';
+import Checkout from './pages/Checkout';
 import Test from './pages/Test';
 import Profile from './pages/Profile';
 import Subscription from './pages/Subscription';
 import Fidelity from './pages/Fidelity';
+import Ranking from './pages/Ranking';
 import Prizes from './pages/Prizes';
 import Education from './pages/Education';
 import EducationContent from './pages/EducationContent';
@@ -61,9 +65,12 @@ const AppRoutes: React.FC = () => {
         </ProtectedRoute>
       }>
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="store" element={<Store />} />
+        <Route path="checkout" element={<Checkout />} />
         <Route path="profile" element={<Profile />} />
         <Route path="subscription" element={<Subscription />} />
         <Route path="fidelity" element={<Fidelity />} />
+        <Route path="ranking" element={<Ranking />} />
         <Route path="prizes" element={<Prizes />} />
         <Route path="education" element={<Education />} />
         <Route path="education/:slug" element={<EducationContent />} />
@@ -80,6 +87,7 @@ function App() {
           <AppRoutes />
         </div>
       </Router>
+      <ToastProvider />
     </AppProvider>
   );
 }

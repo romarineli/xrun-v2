@@ -1,3 +1,62 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.customContent h2 {
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    margin-bottom: 12px;
+    margin-top: 12px;
+}
+.customContent ul,
+.customContentWork ul {
+    list-style: disc;
+    padding-left: 18px;
+    margin-bottom: 12px;
+    margin-top: 6px;
+}
+
+.Toastify__toast-theme--colored.Toastify__toast--success {
+    background-color: rgb(220 252 231 / var(--tw-bg-opacity, 0.5)); /* bg-green-100 */
+    color: rgb(22 101 52 / var(--tw-text-opacity, 1));  /* text-green-800 */
+}
+.Toastify__toast-theme--colored.Toastify__toast--success .Toastify__close-button > svg {
+    fill: rgb(22 101 52 / var(--tw-text-opacity, 1)); /* text-green-800 */
+}
+.Toastify__toast-theme--colored.Toastify__toast--success .Toastify__progress-bar--wrp .Toastify__progress-bar {
+    background-color: rgb(22 101 52 / var(--tw-bg-opacity, 0.3));
+}
+
+.Toastify__toast-theme--colored.Toastify__toast--error {
+    background-color: rgb(254 202 202 / var(--tw-bg-opacity, 0.5)); /* bg-red-100 */
+    color: rgb(153 27 27 / var(--tw-text-opacity, 1)); /* text-red-800 */
+}
+.Toastify__toast-theme--colored.Toastify__toast--error .Toastify__close-button > svg {
+    fill: rgb(153 27 27 / var(--tw-text-opacity, 1)); /* text-green-800 */
+}
+.Toastify__toast-theme--colored.Toastify__toast--error .Toastify__progress-bar--wrp .Toastify__progress-bar {
+    background-color: rgb(153 27 27 / var(--tw-bg-opacity, 0.3));
+}
+
+.Toastify__toast-theme--colored.Toastify__toast--info {
+    background-color: rgb(191 219 254 / var(--tw-bg-opacity, 0.5)); /* bg-blue-100 */
+    color: rgb(29 78 216 / var(--tw-text-opacity, 1)); /* text-blue-800 */
+}
+.Toastify__toast-theme--colored.Toastify__toast--info .Toastify__close-button > svg {
+    fill: rgb(29 78 216 / var(--tw-text-opacity, 1)); /* text-green-800 */
+}
+.Toastify__toast-theme--colored.Toastify__toast--info .Toastify__progress-bar--wrp .Toastify__progress-bar {
+    background-color: rgb(29 78 216 / var(--tw-bg-opacity, 0.3));
+}
+
+.Toastify__toast-theme--colored.Toastify__toast--warning {
+    background-color: rgb(254 240 138 / var(--tw-bg-opacity, 0.5)); /* bg-yellow-100 */
+    color: rgb(133 77 14 / var(--tw-text-opacity, 1)); /* text-yellow-800 */
+}
+.Toastify__toast-theme--colored.Toastify__toast--warning .Toastify__close-button > svg {
+    fill: rgb(133 77 14 / var(--tw-text-opacity, 1)); /* text-green-800 */
+}
+.Toastify__toast-theme--colored.Toastify__toast--warning .Toastify__progress-bar--wrp .Toastify__progress-bar {
+    background-color: rgb(133 77 14 / var(--tw-bg-opacity, 0.3));
+}

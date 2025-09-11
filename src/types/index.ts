@@ -5,15 +5,21 @@ export interface User {
   phone: string;
   birthDate: string;
   gender: 'Homem' | 'Mulher';
-  height: number;
-  weight: number;
+  // height: number;
+  // weight: number;
   password: string;
-  goals: string[];
+  // goals: string[];
   targetDistance: '5km' | '10km' | '21km' | '42km';
   availableDays: string[];
   xrunPoints: number;
+  instagramProfile?: string;
   photo?: string;
   stravaConnected: boolean;
+  state?: string;
+  city?: string;
+  stravaClube?: boolean;
+  instagramClube?: boolean;
+  whatsappClube?: boolean;
 }
 
 export interface AnamneseData {
@@ -42,12 +48,17 @@ export interface Workout {
   id: string;
   week: number;
   day: string;
+  dayWeekly: string;
   date: string;
-  type: 'intervalado' | 'fartlek' | 'longão' | 'recuperação';
+  type: 'Intervalado' | 'Fartlek' | 'Longão' | 'Regenerativo' | 'Tempo Run' | 'Teste 12 Minutos';
   volume: string;
+  distance: string;
   description: string;
-  completed: boolean;
+  done: boolean;
+  scored: boolean;
+  sync: boolean;
   points: number;
+  completed: boolean
 }
 
 export interface Subscription {
@@ -55,7 +66,7 @@ export interface Subscription {
   plan: 'mensal' | 'trimestral' | 'anual';
   value: number;
   paymentDate: string;
-  paymentMethod: 'pix' | 'cartão';
+  paymentMethod: string;
   cardLastFour?: string;
   cardBrand?: string;
   active: boolean;
@@ -77,4 +88,33 @@ export interface EducationalContent {
   image: string;
   content: string;
   duration: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  image: string;
+  category: string;
+  available: boolean;
+}
+
+export interface CartItem {
+  product: Product;
+  quantity: number;
+}
+
+export interface SavedCard {
+  id: string;
+  lastFour: string;
+  brand: string;
+  name: string;
+}
+
+export interface WeekRange {
+  startDate: string;
+  endDate: string;
+  start: Date;
+  end: Date;
 }

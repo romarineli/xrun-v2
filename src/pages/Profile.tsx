@@ -1,27 +1,42 @@
-import React, { useState } from 'react';
-import { Camera, Link as LinkIcon, Save, User, Mail, Phone, Target, Calendar } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Camera, Link as LinkIcon, Save, User, Mail, Phone, Target, Calendar, MapPinHouse, Building2, Instagram } from 'lucide-react';
+import { useToast } from "../hooks/useToast";
+
 import { useApp } from '../contexts/AppContext';
+import { apiFetch } from '../lib/api';
 
 const Profile: React.FC = () => {
   const { user, setUser } = useApp();
+  const { success, error, info, warning } = useToast();
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
     phone: user?.phone || '',
-    targetDistance: user?.targetDistance || '5km',
+    instagramProfile: user?.instagramProfile || '',
+    targetDistance: user?.targetDistance || '5Km',
     availableDays: user?.availableDays || [],
     password: '',
     newPassword: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    city: user?.city || '',
+    state: user?.state || '',
   });
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState<string[]>([]);
+  const [allCities, setAllCities] = useState<string[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [showPasswordFields, setShowPasswordFields] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const days = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
-  const distances = ['5km', '10km', '21km', '42km'];
+  const distances = ['5Km', '10Km', '21Km', '42Km'];
 
-  const handleInputChange = (e: React.TargetEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleInputChange = (e: any) => {
     const { name, value } = e.target;
+    if(name === 'state') {
+      const filteredCities = allCities.filter((city: any) => city.stateId === parseInt(value));
+      setCities(filteredCities);
+    }
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
@@ -34,36 +49,83 @@ const Profile: React.FC = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    const fetchCityState = async () => {
+      try {
+        const res = await apiFetch(`${import.meta.env.VITE_API}/clients/cityState`);
+        setStates(res.states);
+        setAllCities(res.cities);
+        if(user && user?.city && user?.state) {
+          setCities(res.cities.filter((city: any) => city.stateId === user?.state));
+        }
+      } catch (err) {
+        console.error('Erro ao buscar cidade e estado:', err);
+      }
+    };
+
+    fetchCityState();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true)
     if (user) {
+
+      if (formData.newPassword !== formData.confirmPassword) {
+        error('As senhas não coincidem');
+        setLoading(false)
+        return;
+      }
+
       const updatedUser = {
         ...user,
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
+        instagramProfile: formData.instagramProfile,
         targetDistance: formData.targetDistance as any,
-        availableDays: formData.availableDays
+        availableDays: formData.availableDays,
+        password: formData.password,
+        newPassword: formData.newPassword,
+        state: formData.state,
+        city: formData.city,
       };
+
+      const update = await apiFetch(`${import.meta.env.VITE_API}/clients/${user.id}`, {
+          method: 'PUT',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ updatedUser }),
+      })
+      if(!update.success) {
+        setLoading(false)
+        error(update.error);
+        return;
+      }
 
       setUser(updatedUser);
       localStorage.setItem('xrun_user', JSON.stringify(updatedUser));
+      setFormData(prev => ({ ...prev, password: '', newPassword: '', confirmPassword: '' }));
       setIsEditing(false);
       setShowPasswordFields(false);
+      setLoading(false)
+      success('Perfil atualizado com sucesso!');
     }
   };
 
-  const connectStrava = () => {
-    // Mock Strava connection
+  const connectStrava = async () => {
     if (user) {
       const updatedUser = { ...user, stravaConnected: true };
       setUser(updatedUser);
       localStorage.setItem('xrun_user', JSON.stringify(updatedUser));
+      const res = await apiFetch(`${import.meta.env.VITE_API}/strava/authorize`);
+      window.location.href = res.url
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-7xl mx-auto space-y-8">
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-8 text-white">
         <h1 className="text-3xl font-bold mb-2">Meu Perfil</h1>
@@ -80,9 +142,9 @@ const Profile: React.FC = () => {
                 <div className="w-24 h-24 bg-gradient-to-br from-blue-600 to-blue-700 rounded-full flex items-center justify-center text-white text-2xl font-bold">
                   {user?.name?.charAt(0) || 'U'}
                 </div>
-                <button className="absolute -bottom-2 -right-2 p-2 bg-white border border-gray-200 rounded-full shadow-sm hover:shadow-md transition-shadow">
+                {/* <button className="absolute -bottom-2 -right-2 p-2 bg-white border border-gray-200 rounded-full shadow-sm hover:shadow-md transition-shadow">
                   <Camera className="h-4 w-4 text-gray-600" />
-                </button>
+                </button> */}
               </div>
               <h3 className="font-semibold text-gray-900 text-lg">{user?.name}</h3>
               <p className="text-gray-500">{user?.email}</p>
@@ -205,6 +267,63 @@ const Profile: React.FC = () => {
                 </div>
 
                 <div>
+                  <label htmlFor="instagram" className="block text-sm font-medium text-gray-700 mb-2">
+                    <Instagram className="inline h-4 w-4 mr-1" />
+                    Instagram
+                  </label>
+                  <input
+                    id="instagram"
+                    name="instagramProfile"
+                    type="text"
+                    value={formData.instagramProfile || ''}
+                    onChange={handleInputChange}
+                    disabled={!isEditing}
+                    placeholder="@seuusuario"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50"
+                  />
+                </div>
+                {
+                  states.length > 0 &&
+                  <div>
+                    <label htmlFor="state" className="block text-sm font-medium text-gray-700 mb-2">
+                      <MapPinHouse className="inline h-4 w-4 mr-1" />
+                      Estado
+                    </label>
+                    <select
+                      id="state"
+                      name="state"
+                      value={formData.state}
+                      onChange={handleInputChange}
+                      disabled={!isEditing}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50"
+                    >
+                      <option value=""></option>
+                      {states.map((state: any, index: number) => (
+                        <option key={index} value={state.id}>{state.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                }
+                <div>
+                  <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-2">
+                    <Building2 className="inline h-4 w-4 mr-1" />
+                    Cidade
+                  </label>
+                  <select
+                    id="city"
+                    name="city"
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    disabled={!isEditing}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50"
+                  >
+                    {cities.map((city: any, index: number) => (
+                      <option key={index} value={city.id}>{city.name}</option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
                   <label htmlFor="targetDistance" className="block text-sm font-medium text-gray-700 mb-2">
                     <Target className="inline h-4 w-4 mr-1" />
                     Meta de Distância
@@ -313,13 +432,21 @@ const Profile: React.FC = () => {
                 <div className="flex space-x-4 pt-4">
                   <button
                     type="submit"
-                    className="flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    disabled={loading}
+                    className="flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     <Save className="h-4 w-4 mr-2" />
                     Salvar Alterações
                   </button>
                 </div>
               )}
+
+              {/* {erro && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center">
+                  <CircleX className="h-4 w-4 mr-2 text-red-600" />
+                  <p className="text-red-600 text-sm">{erro}</p>
+                </div>
+              )} */}
             </form>
           </div>
         </div>

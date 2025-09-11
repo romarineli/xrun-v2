@@ -1,44 +1,73 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Timer, Target, Info, ArrowRight } from 'lucide-react';
+import { apiFetch } from '../lib/api';
 
 const Test: React.FC = () => {
   const navigate = useNavigate();
   const [distance, setDistance] = useState('');
   const [effort, setEffort] = useState('');
   const [showInstructions, setShowInstructions] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const effortLevels = [
-    'Extremamente leve',
-    'Muito leve',
-    'Leve',
-    'Um pouco leve',
-    'Moderado',
-    'Um pouco difícil',
-    'Difícil',
-    'Muito difícil',
-    'Extremamente difícil',
-    'Máximo'
+    { num: "1", text: 'Extremamente leve' },
+    { num: "2", text: 'Muito leve' },
+    { num: "3", text: 'Leve' },
+    { num: "4", text: 'Um pouco leve' },
+    { num: "5", text: 'Moderado' },
+    { num: "6", text: 'Um pouco difícil' },
+    { num: "7", text: 'Difícil' },
+    { num: "8", text: 'Muito difícil' },
+    { num: "9", text: 'Extremamente difícil' },
+    { num: "10", text: 'Máximo' },
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+      async function fetchTest() {
+          const response = await apiFetch(`${import.meta.env.VITE_API}/clients/test`)
+          if(response.hasRecentTest) {
+              navigate('/dashboard');
+          }
+      }
+
+      fetchTest();
+  }, [])
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (distance && effort) {
+      setLoading(true);
+      const response = await apiFetch(`${import.meta.env.VITE_API}/clients/test`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({distance: distance, perception: effort}),
+      })
+      if(response.success) {
+          const response2 = await apiFetch(`${import.meta.env.VITE_API}/clients/plan`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+          })
+          if(response2.success) {
+            localStorage.setItem('xrun_test12', JSON.stringify({
+              distance: parseInt(distance),
+              effort,
+              date: new Date().toISOString()
+            }));
+            navigate('/dashboard');
+          }
+      } else {
+        setLoading(false);
+      }
       // Save test results
-      localStorage.setItem('test_results', JSON.stringify({
-        distance: parseInt(distance),
-        effort,
-        date: new Date().toISOString()
-      }));
       
       // Navigate to dashboard
-      navigate('/dashboard');
     }
   };
 
   if (showInstructions) {
     return (
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-5xl mx-auto space-y-8 p-8">
         <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-8 text-white mb-8">
           <div className="text-center">
             <Timer className="h-16 w-16 mx-auto mb-4" />
@@ -144,7 +173,7 @@ const Test: React.FC = () => {
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-5xl mx-auto space-y-8 p-8">
       <div className="bg-white rounded-2xl shadow-xl p-8">
         <div className="text-center mb-8">
           <Timer className="h-12 w-12 mx-auto text-blue-600 mb-4" />
@@ -155,7 +184,7 @@ const Test: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label htmlFor="distance" className="block text-sm font-medium text-gray-700 mb-2">
-              Digite em METROS a distância percorrida:
+              Digite em METROS a distância percorrida nos <strong>12 minutos</strong>:
             </label>
             <input
               id="distance"
@@ -179,7 +208,7 @@ const Test: React.FC = () => {
                 <label
                   key={index}
                   className={`flex items-center p-4 border rounded-lg cursor-pointer transition-colors ${
-                    effort === level
+                    effort === level.num
                       ? 'bg-blue-50 border-blue-300 text-blue-700'
                       : 'bg-white border-gray-300 hover:bg-gray-50'
                   }`}
@@ -187,24 +216,24 @@ const Test: React.FC = () => {
                   <input
                     type="radio"
                     name="effort"
-                    value={level}
-                    checked={effort === level}
+                    value={level.num}
+                    checked={effort === level.num}
                     onChange={(e) => setEffort(e.target.value)}
                     className="sr-only"
                   />
                   <div className={`w-4 h-4 rounded-full border-2 mr-3 flex items-center justify-center ${
-                    effort === level
+                    effort === level.num
                       ? 'border-blue-600'
                       : 'border-gray-300'
                   }`}>
-                    {effort === level && (
+                    {effort === level.num && (
                       <div className="w-2 h-2 rounded-full bg-blue-600"></div>
                     )}
                   </div>
                   <span className={`font-medium ${
-                    effort === level ? 'text-blue-700' : 'text-gray-700'
+                    effort === level.num ? 'text-blue-700' : 'text-gray-700'
                   }`}>
-                    {level}
+                    {level.text}
                   </span>
                 </label>
               ))}
@@ -214,17 +243,18 @@ const Test: React.FC = () => {
           <div className="flex space-x-4 pt-6">
             <button
               type="button"
+              disabled={loading}
               onClick={() => setShowInstructions(true)}
-              className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Voltar às instruções
             </button>
             <button
               type="submit"
-              disabled={!distance || !effort}
+              disabled={!distance || !effort || loading}
               className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              Salvar Teste
+              {loading ? 'Salvando...' : 'Salvar Teste'}
             </button>
           </div>
         </form>

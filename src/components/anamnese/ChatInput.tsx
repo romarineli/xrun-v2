@@ -6,13 +6,15 @@ interface ChatInputProps {
   placeholder?: string;
   disabled?: boolean;
   type?: 'text' | 'email' | 'tel' | 'number' | 'date';
+  maxLength?: number
 }
 
 const ChatInput: React.FC<ChatInputProps> = ({ 
   onSend, 
   placeholder = "Digite sua resposta...", 
   disabled = false,
-  type = 'text'
+  type = 'text',
+  maxLength
 }) => {
   const [message, setMessage] = useState('');
 
@@ -24,14 +26,36 @@ const ChatInput: React.FC<ChatInputProps> = ({
     }
   };
 
+  const handleChange = (value: string) => {
+    if (type === 'tel') {
+      setMessage(applyPhoneMask(value));
+    } else {
+      setMessage(value);
+    }
+  };
+
+  const applyPhoneMask = (val: string) => {
+    const cleaned = val.replace(/\D/g, ''); // remove tudo que não for número
+    if (cleaned.length <= 10) {
+      return cleaned.replace(/(\d{0,2})(\d{0,4})(\d{0,4})/, (_match, p1, p2, p3) =>
+        [p1 ? `(${p1}` : '', p2 ? `) ${p2}` : '', p3 ? `-${p3}` : ''].join('')
+      );
+    } else {
+      return cleaned.replace(/(\d{0,2})(\d{0,5})(\d{0,4})/, (_match, p1, p2, p3) =>
+        [p1 ? `(${p1}` : '', p2 ? `) ${p2}` : '', p3 ? `-${p3}` : ''].join('')
+      );
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit} className="flex items-center space-x-2">
       <input
         type={type}
         value={message}
-        onChange={(e) => setMessage(e.target.value)}
+        onChange={(e) => handleChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
+        maxLength={maxLength}
         className="flex-1 px-4 py-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
       />
       <button

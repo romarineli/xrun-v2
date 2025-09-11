@@ -1,3 +1,1 @@
-# xrun-v2
-
-[Edit in StackBlitz next generation editor ⚡️](https://stackblitz.com/~/github.com/romarineli/xrun-v2)
+xrun-v2.1

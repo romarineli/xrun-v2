@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail, Eye, EyeOff, Play } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 
+import logo from '../assets/images/logo-white.svg';
+
 const Login: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useApp();
@@ -19,13 +21,14 @@ const Login: React.FC = () => {
     setError('');
 
     try {
-      const success = login(email, password);
+      const success = await login(email, password);
       if (success) {
         navigate('/dashboard');
       } else {
         setError('E-mail ou senha incorretos');
       }
     } catch (err) {
+      console.log('err', err)
       setError('Erro ao fazer login. Tente novamente.');
     } finally {
       setIsLoading(false);
@@ -37,10 +40,9 @@ const Login: React.FC = () => {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl shadow-lg mb-4">
-            <Play className="h-8 w-8 text-blue-600" />
+          <div className="inline-flex items-center justify-center mb-4">
+            <img src={logo} alt="XRun" className="h-[40px]"/>
           </div>
-          <h1 className="text-4xl font-bold text-white mb-2">XRun</h1>
           <p className="text-blue-100">Entre na sua conta</p>
         </div>
 
